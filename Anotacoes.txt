@@ -1,10 +1,21 @@
--------------------------------------------------
-Anotações:
-
+-------------------------------------------------\
+Anotações                                         |
+-------------------------------------------------/
 * Para executar o programa e setar as variáveis de ambiente:
-  $env:DEBUG="aplicacao:*" 
-  $env:NODE_ENV="development"
-  $env:curso_password=1234 
+
+-- Windows --
+
+  $env:DEBUG= "aplicacao:*" 
+  $env:NODE_ENV= "development"
+  $env:app_password= 1234   
+  $env:app_url= "mongodb://localhost/aplicacao"
+
+-- Linux --
+
+  export DEBUG="aplicacao:*" 
+  export NODE_ENV="development"
+  export app_password=1234
+  export app_url= "mongodb://localhost/aplicacao"
 
 -------------------------------------------------
 * Operações CRUD (Create, Read, Update e Delete)

@@ -1,8 +1,8 @@
+import * as logger from './middlewares/logger.js'
+import * as autenticator from './middlewares/autenticator.js'
 import home from './routes/home.js'
 import gender from './routes/gender.js'
 import customer from './routes/customer.js'
-import * as logger from './middlewares/logger.js'
-import * as autenticator from './middlewares/autenticator.js'
 import express from 'express';
 import helmet from 'helmet';
 import morgan from 'morgan';
@@ -29,8 +29,6 @@ console.log(`Senha da Aplicação: ${config.get('mail.password')}`);
 
 aplicacao.use(express.json());
 aplicacao.use(helmet());
-aplicacao.use(morgan('tiny'));
-aplicacao.use(express.json());
 aplicacao.use(express.urlencoded({ extended: true }));
 aplicacao.use('/static',express.static('../public'));
 aplicacao.use(logger.logging);

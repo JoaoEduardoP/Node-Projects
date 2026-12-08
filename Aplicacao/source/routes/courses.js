@@ -1,81 +1,219 @@
+import * as database from '../database/mongodb.js';
+import * as courses from '../models/courses.js';
 import express from 'express';
-import Joi from 'joi';
 
 const router = express.Router();
 
-const courses = [
-    { id: 1, name: 'curso1' },
-    { id: 2, name: 'curso2' }, 
-    { id: 3, name: 'curso3' },
-];
 
-router.get('/', (req, res) => {
+router.get('/', async (req, res) => {
+    try{
+        if(!database.isConnected()){ 
+            throw new Error('Sem conexão com o banco de dados');
+        }
+        const Cursos = await courses.getCourse()
+        if(!Cursos){
+            throw new Error('Não foi possível fazer a requisição GET no banco de dados ou não há registros cadastrados.');}
+            courses.debugging("Requisição GET realizada com sucesso.");
+        res.status(200).send(Cursos);
+        return;
+    }
+    catch(err){
+        courses.debugging(err.message);
+        res.status(404).send(err.message);
+    }
     res.send(courses);    
 });
 
-router.get('/:id', (req, res) => {
-    var course = courses.find(c => c.id === parseInt(req.params.id));    
-    if(!course)
-        res.status(404).send('O curso com o ID informado não foi encontrado.');
-    else
-        res.status(201).send(course);
+router.get('/:id', async (req, res) => {
+    try {
+        if(!database.isConnected()){
+            throw new Error('Sem conexão com o banco de dados');
+        }
+        const courseId = await courses.getCoursebyId(req.params.id)
+        if(!courseId){
+            throw new Error('Não foi possível fazer a requisição GET no banco de dados ou não há este registro cadastrado.');}
+        courses.debugging("Requisição GET realizada com sucesso.");   
+        res.status(200).send(courseId);
+        return;
+    }
+    catch(err){
+        courses.debugging(err.message);
+        res.status(404).send(err.message);
+    }
 });
 
-router.post('/', (req, res) => {
-    const { error } = validaDados(req.body);
-
-    if(error){
-        res.status(400).send(error.details[0].message);
+router.get('/users/:id', async (req, res) => {
+    try {
+        if(!database.isConnected()){
+            throw new Error('Sem conexão com o banco de dados');
+        }
+        const courseId = await courses.getUsersByCourseId(req.params.id)
+        if(!courseId){
+            throw new Error('Não foi possível fazer a requisição GET no banco de dados ou não há este registro cadastrado.');}
+        courses.debugging("Requisição GET realizada com sucesso.");   
+        res.status(200).send(courseId);
         return;
     }
-
-    const course = {
-        id: courses.length + 1,
-        name: req.body.name
-    };
-    courses.push(course);
-    res.status(201).send(course);
+    catch(err){
+        courses.debugging(err.message);
+        res.status(404).send(err.message);
+    }
 });
 
-router.put('/:id', (req, res) => {
-    const course = courses.find(c => c.id === parseInt(req.params.id));    
-    const { error } = validaDados(req.body);
-
-    if(!course){
-        res.status(404).send('O curso com o ID informado não foi encontrado.');
+router.get('/users/:id/:iduser', async (req, res) => {
+    try {
+        if(!database.isConnected()){
+            throw new Error('Sem conexão com o banco de dados');
+        }
+        const courseId = await courses.getUserIdByCourseId(req.params.id, req.params.iduser)
+        if(!courseId){
+            throw new Error('Não foi possível fazer a requisição GET no banco de dados ou não há este registro cadastrado.');}
+        courses.debugging("Requisição GET realizada com sucesso.");   
+        res.status(200).send(courseId);
         return;
     }
-
-    if(error){
-        res.status(400).send(error.details[0].message);
-        return;
+    catch(err){
+        courses.debugging(err.message);
+        res.status(404).send(err.message);
     }
-
-    course.name = req.body.name;
-
-    res.status(201).send(course);
 });
 
-router.delete('/:id', (req, res) => {
-    const course = courses.find(c => c.id === parseInt(req.params.id));    
+router.post('/',  async (req, res) => {
+    try{
+        if(!database.isConnected()){
+            throw new Error('Sem conexão com o banco de dados');
+        }
 
-    if(!course){
-        res.status(404).send('O curso com o ID informado não foi encontrado.');
-        return;
+        const { error } = courses.validaCourse(req.body);
+
+        if(error){
+            throw new Error(error);
+        }
+
+        const retorno = await courses.insertCourse(req.body.name, [req.body.usuario]);
+
+        if(!retorno) {
+            throw new Error('Não foi possível fazer a requisição POST no banco de dados.');
+        }
+        courses.debugging("Requisição POST realizada com sucesso.\n");
+        res.status(201).send(retorno);
     }
+    catch(err){
+        courses.debugging(err.message);
+        res.status(400).send(err.message);
+    }
+});
 
-    courses.splice(courses.indexOf(course), 1);
-    res.status(201).send(course);
+router.post('/users/:id',  async (req, res) => {
+    try{
+        if(!database.isConnected()){
+            throw new Error('Sem conexão com o banco de dados');
+        }
+
+        const Curso = await courses.getCoursebyId(req.params.id);
+
+        if(!Curso){
+            throw new Error('O curso com o ID informado não foi encontrado.');
+        }
+        
+        const retorno = await courses.insertUsersFromCourse(req.params.id, [req.body.usuario]);
+
+        if(!retorno) {
+            throw new Error('Não foi possível fazer a requisição POST no banco de dados.');
+        }
+        courses.debugging("Requisição POST realizada com sucesso.\n");
+        res.status(201).send(retorno);
+    }
+    catch(err){
+        courses.debugging(err.message);
+        res.status(400).send(err.message);
+    }
+});
+
+router.put('/:id', async (req, res) => {
+    try{
+        if(!database.isConnected()){
+            throw new Error('Sem conexão com o banco de dados');
+        }
+
+        const { error } = courses.validaCourse(req.body);
+
+        if(error){
+            throw new Error(error);
+        }
+        const Curso = await courses.getCoursebyId(req.params.id);
+
+        if(!Curso){
+            throw new Error('O curso com o ID informado não foi encontrado.');
+        }
+
+        const retorno = await courses.updateCourse(req.params.id, req.body.name);
+
+        if(!retorno) {
+            throw new Error('Não foi possível fazer a requisição PUT no banco de dados.');
+        }
+        courses.debugging("Requisição PUT realizada com sucesso.\n");
+        res.status(200).send(retorno);
+    }
+    catch(err){
+        courses.debugging(err.message);
+        res.status(400).send(err.message);
+    }
+});
+
+router.delete('/users/:id', async (req, res) => {
+    try{
+        if(!database.isConnected()){
+            throw new Error('Sem conexão com o banco de dados');
+        }
+        const Curso = await courses.getCoursebyId(req.params.id);
+
+        if(!Curso){
+            throw new Error('O curso com o ID informado não foi encontrado.');
+        }
+
+        const retorno = await courses.removeUsersFromCourse(req.params.id, [req.body.usuario]);
+
+        if(!retorno) {
+            throw new Error('Não foi possível fazer a requisição DELETE no banco de dados.');
+        }
+        courses.debugging("Requisição DELETE realizada com sucesso.");
+        res.status(200).send(retorno);
+    }
+    catch(err){
+        courses.debugging(err.message);
+        res.status(400).send(err.message);
+    }
+});
+
+router.delete('/:id', async (req, res) => {
+    try{
+        if(!database.isConnected()){
+            throw new Error('Sem conexão com o banco de dados');
+        }
+        const Curso = await courses.getCoursebyId(req.params.id);
+
+        if(!Curso){
+            throw new Error('O curso com o ID informado não foi encontrado.');
+        }
+        const { error } = courses.validaCourse(req.body);
+
+        if(error){
+            throw new Error(error.message);
+        }
+
+        const retorno = await courses.deleteCourses(req.params.id);
+
+        if(!retorno) {
+            throw new Error('Não foi possível fazer a requisição DELETE no banco de dados.');
+        }
+        courses.debugging("Requisição DELETE realizada com sucesso.\n");
+        res.status(200).send(retorno);
+    }
+    catch(err){
+        courses.debugging(err.message);
+        res.status(400).send(err.message);
+    }
 });
 
 export default router;
-
-function validaDados(course){
-    const schema = Joi.object({
-        name: Joi.string()
-        .min(3)
-        .required()
-    });
-
-    return schema.validate(course);
-}

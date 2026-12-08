@@ -1,4 +1,4 @@
 export function logging(req, res, next){
-    console.log('--------------------------------------- \nLogando...');
+    console.log('Logando... \n---------------------------------------');
     next();
 }

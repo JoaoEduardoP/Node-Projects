@@ -1,5 +1,13 @@
-html 
-    head 
+html
+    head
         title= title
     body
-        H1= message
+        h1= message
+        p Welcome to #{title}
+        p This is the home page of my API application
+        p Click on the link to go to the list of categories
+        a(href='/api/categories/') Categorias
+        p Click on the link to go to the list of courses
+        a(href='/api/courses/') Cursos 
+        p Click on the link to go to the list of customers
+        a(href='/api/users/') Usuarios
